@@ -113,6 +113,45 @@
     .d10 { top: 50%; right: 4.5%; transform: rotate(-7deg); }
     .d11 { bottom: 26%; right: 2%; transform: rotate(8deg); }
     .d12 { bottom: 4%; left: 6%; transform: rotate(-12deg); }
+.share-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0 14px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.share-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.share-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.share-btn:hover {
+  border-color: var(--accent);
+}
   </style>
 </head>
 <body> 
@@ -160,6 +199,15 @@
   <main class="container">
 <div class="hero-banner">
   <img src="banner-scutclar.jpg" alt="ScutClar — Nu plăti în grabă, verifică înainte">
+</div>
+<div class="share-bar" aria-label="Distribuie ScutClar">
+  <span class="share-label">Distribuie:</span>
+  <div class="share-actions">
+    <a class="share-btn" id="shareFb" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+    <a class="share-btn" id="shareWa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <a class="share-btn" id="shareEm" href="#">Email</a>
+    <button type="button" class="share-btn" id="shareLink">Distribuie linkul</button>
+  </div>
 </div>
     <section id="view-check" class="grid-2">
       <div class="card">
@@ -759,6 +807,49 @@ function esc(s) {
   }[m]));
 }
     saveSt();
+(function initShareBar() {
+  const url = window.location.href;
+  const subject = "ScutClar — verificare rapidă pentru oferte, mesaje, contracte și devize";
+  const text = "Verifică rapid oferte, mesaje, contracte și devize cu ScutClar: " + url;
+  const fb = document.getElementById("shareFb");
+  const wa = document.getElementById("shareWa");
+  const em = document.getElementById("shareEm");
+  const lnk = document.getElementById("shareLink");
+
+  if (fb) fb.href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
+  if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(text);
+  if (em) em.href = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
+
+  async function copyText(val) {
+    try {
+      await navigator.clipboard.writeText(val);
+      return true;
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = val;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      return true;
+    }
+  }
+
+  if (lnk) {
+    lnk.onclick = async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "ScutClar", text: "Verifică rapid oferte, mesaje, contracte și devize cu ScutClar", url });
+          return;
+        } catch (e) {}
+      }
+      await copyText(url);
+      const old = lnk.textContent;
+      lnk.textContent = "Link copiat!";
+      setTimeout(() => { lnk.textContent = old; }, 1800);
+    };
+  }
+})();
   </script>
 </body>
 </html>
