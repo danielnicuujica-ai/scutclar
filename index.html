@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScutClar</title>
+  <style>
+    :root {
+      --bg: #f4f6fa; --surface: #fff; --surface-2: #f8fafc; --text: #0f172a;
+      --muted: #475569; --border: #e2e8f0; --primary: #0f4c81; --primary-soft: #e6f0f8;
+      --ok: #15803d; --ok-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7;
+      --danger: #b91c1c; --danger-bg: #fee2e2; --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    .topbar-inner { max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .badge-logo { background: var(--primary); color: #fff; padding: 5px 8px; border-radius: 8px; font-size: 0.85rem; }
+    .nav-btn, .btn-mini, .btn-primary, .btn-secondary, .scenario-btn { cursor: pointer; border-radius: 9px; font-family: inherit; }
+    .nav-btn { border: 1px solid transparent; background: none; color: var(--muted); padding: 6px 11px; font-weight: 600; }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); border-color: #bfd7ed; }
+    .credit-box { display: flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); padding: 5px 9px; border-radius: 9px; font-size: 0.85rem; }
+    .pill { background: var(--primary); color: #fff; padding: 1px 8px; border-radius: 999px; font-weight: 700; }
+    .btn-mini { border: 1px solid var(--border); background: var(--surface); padding: 4px 8px; font-size: 0.78rem; font-weight: 600; }
+    .btn-mini.active { background: var(--primary-soft); color: var(--primary); border-color: #bfd7ed; }
+    .container { max-width: 1120px; margin: 20px auto 44px; padding: 0 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; }
+    @media (max-width: 880px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .scenario-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .scenario-btn { border: 1px solid var(--border); background: var(--surface-2); padding: 9px 11px; text-align: left; font-weight: 600; }
+    .scenario-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; font-size: 0.82rem; color: var(--muted); }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 9px 0 4px; }
+    input, textarea, select { width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-family: inherit; font-size: 0.9rem; }
+    textarea { min-height: 130px; resize: vertical; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 9px 14px; font-weight: 700; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 12px; font-weight: 600; }
+    .verdict { padding: 12px; border-radius: 10px; border: 1px solid transparent; margin-bottom: 12px; }
+    .low { background: var(--ok-bg); color: var(--ok); border-color: #86efac; }
+    .med { background: var(--warn-bg); color: var(--warn); border-color: #fcd34d; }
+    .high { background: var(--danger-bg); color: var(--danger); border-color: #fca5a5; }
+    .verdict-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag { font-size: 0.76rem; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+    .check-item { display: flex; gap: 8px; align-items: flex-start; background: var(--surface-2); padding: 7px 9px; border-radius: 8px; margin-bottom: 6px; font-size: 0.88rem; }
+    .check-item input { width: auto; margin-top: 3px; }
+    .hist-item { border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px; padding: 11px; margin-bottom: 8px; }
+    .hist-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+    .ai-panel { margin-top: 10px; padding: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; font-size: 0.84rem; }
+    .hidden { display: none !important; }
+.hero-banner {
+      margin: 14px 0 6px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .hero-banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    
+  [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok: #86efac;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn: #fcd34d;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger: #fca5a5;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="forest"] {
+      --bg: #f2f7f4;
+      --surface: #ffffff;
+      --surface-2: #e7f1eb;
+      --text: #132a1e;
+      --muted: #4b6858;
+      --border: #c5dbce;
+      --accent: #15803d;
+      --accent-soft: #dcfce7;
+      --shadow: 0 6px 18px rgba(19, 42, 30, 0.07);
+    }
+    .theme-switch { display: inline-flex; gap: 4px; align-items: center; }
+    .theme-btn.active { background: var(--accent-soft, #dbeafe); border-color: var(--accent, #1d4ed8); font-weight: 600; }
+    .scenario-btn { display: inline-flex; align-items: center; gap: 8px; }
+.doodle {
+      position: absolute;
+      color: var(--accent);
+      opacity: 0.09;
+    }
+    .d1 { top: 10%; left: 2%; transform: rotate(-14deg); }
+    .d2 { top: 18%; right: 3%; transform: rotate(12deg); }
+    .d3 { top: 34%; left: 5%; transform: rotate(9deg); }
+    .d4 { top: 42%; right: 2%; transform: rotate(-11deg); }
+    .d5 { top: 58%; left: 2%; transform: rotate(-8deg); }
+    .d6 { top: 66%; right: 5%; transform: rotate(14deg); }
+    .d7 { bottom: 16%; left: 4%; transform: rotate(11deg); }
+    .d8 { bottom: 8%; right: 2%; transform: rotate(-10deg); }
+    .d9 { top: 26%; left: 1.5%; transform: rotate(6deg); }
+    .d10 { top: 50%; right: 4.5%; transform: rotate(-7deg); }
+    .d11 { bottom: 26%; right: 2%; transform: rotate(8deg); }
+    .d12 { bottom: 4%; left: 6%; transform: rotate(-12deg); }
+  </style>
+</head>
+<body> 
+<div class="bg-doodles" aria-hidden="true">
+    <!-- Auto -->
+    <svg class="doodle d1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a1 1 0 0 1-1-1v-4l2.4-5.2A2 2 0 0 1 6.2 5.5h11.6a2 2 0 0 1 1.8 1.3L22 12v4a1 1 0 0 1-1 1h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>
+    <svg class="doodle d6" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a1 1 0 0 1-1-1v-4l2.4-5.2A2 2 0 0 1 6.2 5.5h11.6a2 2 0 0 1 1.8 1.3L22 12v4a1 1 0 0 1-1 1h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>
+    <svg class="doodle d11" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3a1 1 0 0 1-1-1v-4l2.4-5.2A2 2 0 0 1 6.2 5.5h11.6a2 2 0 0 1 1.8 1.3L22 12v4a1 1 0 0 1-1 1h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>
+
+    <!-- Dosar / Contract -->
+    <svg class="doodle d2" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    <svg class="doodle d5" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></svg>
+    <svg class="doodle d10" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+
+    <!-- Telefon / Mesaj -->
+    <svg class="doodle d3" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+    <svg class="doodle d8" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <svg class="doodle d9" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+
+    <!-- Lucrare -->
+    <svg class="doodle d4" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    <svg class="doodle d7" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    <svg class="doodle d12" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="badge-logo">SC</span><span>ScutClar</span></div>
+      <nav>
+        <button class="nav-btn active" data-view="check">Verifică acum</button>
+        <button class="nav-btn" data-view="history">Dosarul meu (<span id="histCount">0</span>)</button>
+        <button class="nav-btn" data-view="guide">Ghid</button>
+        <button class="nav-btn" data-view="plans">Abonamente</button>
+      </nav>
+      <div class="credit-box">
+        <span>Credite:</span><span class="pill" id="creditsVal">4</span>
+       <div class="theme-switch" aria-label="Temă vizuală">
+  <button class="btn-mini theme-btn active" data-theme="light">Clar</button>
+  <button class="btn-mini theme-btn" data-theme="dark">Întunecat</button>
+  <button class="btn-mini theme-btn" data-theme="forest">Verde</button>
+</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+<div class="hero-banner">
+  <img src="banner-scutclar.jpg" alt="ScutClar — Nu plăti în grabă, verifică înainte">
+</div>
+    <section id="view-check" class="grid-2">
+      <div class="card">
+        <h2 style="margin:0 0 10px;">1. Verifică textul</h2>
+        <div class="scenario-grid">
+<button class="scenario-btn active" data-sc="auto">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 17H3a1 1 0 0 1-1-1v-4l2.4-5.2A2 2 0 0 1 6.2 5.5h11.6a2 2 0 0 1 1.8 1.3L22 12v4a1 1 0 0 1-1 1h-2"/>
+    <circle cx="7" cy="17" r="2"/>
+    <circle cx="17" cy="17" r="2"/>
+    <path d="M9 17h6"/>
+  </svg>
+  <span>Anunț auto</span>
+</button>
+
+<button class="scenario-btn" data-sc="contract">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+    <polyline points="14 2 14 8 20 8"/>
+    <line x1="8" y1="13" x2="16" y2="13"/>
+    <line x1="8" y1="17" x2="13" y2="17"/>
+  </svg>
+  <span>Contract / Ofertă</span>
+</button>
+
+<button class="scenario-btn" data-sc="message">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    <line x1="8" y1="9" x2="16" y2="9"/>
+    <line x1="8" y1="13" x2="13" y2="13"/>
+  </svg>
+  <span>Mesaj online</span>
+</button>
+
+<button class="scenario-btn" data-sc="works">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+  </svg>
+  <span>Deviz / Lucrare</span>
+</button>
+                 </div>
+        <div class="presets">
+          <span>Exemple:</span>
+          <button class="btn-mini preset" data-p="auto">Auto</button>
+          <button class="btn-mini preset" data-p="contract">Contract</button>
+          <button class="btn-mini preset" data-p="message">Mesaj</button>
+          <button class="btn-mini preset" data-p="works">Lucrare</button>
+        </div>
+        <label for="fTitle">Titlu scurt (opțional)</label>
+        <input id="fTitle" type="text" placeholder="Ex: Golf 7 sau Contract internet" />
+        <label for="fText">Text de analizat</label>
+        <textarea id="fText" placeholder="Lipește aici anunțul, clauza, mesajul sau devizul..."></textarea>
+        <div class="row-2">
+          <div>
+            <label for="fPrice">Sumă / condiție (opțional)</label>
+            <input id="fPrice" type="text" placeholder="Ex: 5.800 EUR / 300 EUR avans" />
+          </div>
+          <div>
+            <label for="fPay">Mod de plată</label>
+            <select id="fPay">
+              <option value="neprecizat">Neprecizat</option>
+              <option value="avans">Cere avans / rezervare</option>
+              <option value="predare">La predare / contract</option>
+              <option value="link_card">Link plată / curier / card</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ai-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Mod: <strong id="modeTxt">Local (gratuit)</strong></span>
+            <button type="button" class="btn-mini" id="toggleAiBtn">Setări AI</button>
+          </div>
+          <div id="aiBox" class="hidden" style="margin-top:8px;">
+            <label for="aiUrl" style="margin-top:4px;">URL Endpoint JSON (opțional)</label>
+            <input id="aiUrl" type="text" placeholder="https://..." />
+            <label for="aiTok">Cheie API (opțional)</label>
+            <input id="aiTok" type="password" placeholder="sk-..." />
+            <div class="actions" style="margin-top:6px;">
+              <button type="button" class="btn-mini" id="saveAiBtn">Salvează</button>
+              <button type="button" class="btn-mini" id="clearAiBtn">Doar local</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" id="runBtn">Analizează acum (1 credit)</button>
+          <button class="btn-secondary" id="clrBtn">Golește</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 10px;">2. Raport</h2>
+        <div id="repEmpty" style="color:var(--muted);">Apasă un exemplu sau lipește un text și apasă <strong>Analizează acum</strong>.</div>
+        <div id="repBody" class="hidden"></div>
+      </div>
+    </section>
+
+    <section id="view-history" class="hidden">
+      <div class="card">
+        <div class="hist-head">
+          <h2 style="margin:0;">Dosarul meu</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-mini active hfilt" data-f="all">Toate</button>
+            <button class="btn-mini hfilt" data-f="pinned">★ Fixate</button>
+            <button class="btn-mini hfilt" data-f="high">Risc ridicat</button>
+            <button class="btn-mini" id="wipeHistBtn">Șterge tot</button>
+          </div>
+        </div>
+        <div id="cmpBox" class="hidden" style="margin:12px 0;"></div>
+        <div id="histList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <section id="view-guide" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 10px;">Ghid rapid de capcane</h2>
+        <p><strong>Auto:</strong> cere seria VIN, verifică în service independent și nu trimite bani de rezervare din grabă.</p>
+        <p><strong>Contracte:</strong> verifică prelungirea automată, penalitățile la reziliere și dreptul furnizorului de a schimba tariful.</p>
+        <p><strong>Mesaje online:</strong> evită link-urile de plată/curier trimise pe chat și cere datele cardului.</p>
+        <p><strong>Lucrări:</strong> cere defalcarea materiale/manoperă și plătește pe etape verificate.</p>
+      </div>
+    </section>
+
+    <section id="view-plans" class="hidden">
+      <div class="card">
+        <h2 style="margin:0 0 10px;">Variante (demo)</h2>
+        <p>Gratuit: 2 credite • Punctual: 5 lei / verificare • Lunar: 19 lei / lună.</p>
+        <div class="actions">
+          <button class="btn-secondary" onclick="setCreds(2)">Setează 2 credite</button>
+          <button class="btn-primary" onclick="addCreds(5)">+5 credite</button>
+          <button class="btn-primary" onclick="addCreds(20)">+20 credite</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const KEY = "scutclar_v3";
+    const PRESETS = {
+      auto: { sc: "auto", title: "Break 2017 — urgență și avans", price: "5.800 EUR", pay: "avans", txt: "Vând urgent mașină adusă recent, 142.000 km reali, preț doar azi că plec din țară. Cine trimite 300 EUR avans o țin rezervată." },
+      contract: { sc: "contract", title: "Abonament 24 luni cu prelungire", price: "450 lei/lună", pay: "predare", txt: "Contract pe 24 luni cu prelungire automată pe încă 12 luni. La reziliere anticipată se plătește diferența până la final, iar tariful se poate actualiza." },
+      message: { sc: "message", title: "Mesaj colet / link plată", price: "24 lei", pay: "link_card", txt: "Coletul tău este reținut. Intră pe link-ul de mai jos și introdu datele cardului pentru livrare azi." },
+      works: { sc: "works", title: "Deviz lucrare cu 60% avans", price: "14.000 lei", pay: "avans", txt: "Manoperă și materiale, 60% avans la start, restul la final. Lucrările suplimentare se stabilesc pe parcurs." }
+    };
+    const SC_LBL = { auto: "Anunț auto", contract: "Contract / Ofertă", message: "Mesaj online", works: "Deviz / Lucrare" };
+
+    let st = loadSt();
+    let curRep = null;
+    let cmpIds = [];
+    let hFilt = "all";
+
+  function loadSt() {
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (d) return { credits: Number(d.credits ?? 4), sc: d.sc || "auto", theme: d.theme || "light", hist: d.hist || [], ai: d.ai || { url: "", tok: "" } };
+      } catch (e) {}
+      return { credits: 4, sc: "auto", theme: "light", hist: [], ai: { url: "", tok: "" } };
+    }
+
+    function applyTheme(t) {
+      const th = ["light", "dark", "forest"].includes(t) ? t : "light";
+      document.documentElement.dataset.theme = th;
+      document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.theme === th));
+    }
+
+    function saveSt() {
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+      document.getElementById("creditsVal").textContent = st.credits;
+      document.getElementById("histCount").textContent = st.hist.length;
+      document.getElementById("modeTxt").textContent = (st.ai && st.ai.url) ? "AI (cu rezervă locală)" : "Local (gratuit)";
+      applyTheme(st.theme);
+    }
+
+    document.querySelectorAll(".theme-btn").forEach(b => b.onclick = () => {
+      st.theme = b.dataset.theme;
+      saveSt();
+    });
+    function setCreds(v) { st.credits = Math.max(0, v); saveSt(); }
+    function addCreds(v) { st.credits = Math.max(0, st.credits + v); saveSt(); }
+
+       document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => {
+      document.querySelectorAll(".nav-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      ["check", "history", "guide", "plans"].forEach(v => document.getElementById("view-" + v).classList.toggle("hidden", v !== b.dataset.view));
+      if (b.dataset.view === "history") renderHist();
+    });
+
+    document.querySelectorAll(".scenario-btn").forEach(b => b.onclick = () => {
+      st.sc = b.dataset.sc;
+      document.querySelectorAll(".scenario-btn").forEach(x => x.classList.toggle("active", x.dataset.sc === st.sc));
+      saveSt();
+    });
+
+    document.querySelectorAll(".preset").forEach(b => b.onclick = () => {
+      const p = PRESETS[b.dataset.p];
+      if (!p) return;
+      st.sc = p.sc;
+      document.querySelectorAll(".scenario-btn").forEach(x => x.classList.toggle("active", x.dataset.sc === p.sc));
+      document.getElementById("fTitle").value = p.title;
+      document.getElementById("fPrice").value = p.price;
+      document.getElementById("fPay").value = p.pay;
+      document.getElementById("fText").value = p.txt;
+      saveSt();
+    });
+
+    document.getElementById("clrBtn").onclick = () => {
+      ["fTitle", "fText", "fPrice"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("fPay").value = "neprecizat";
+    };
+
+    document.getElementById("toggleAiBtn").onclick = () => {
+      document.getElementById("aiUrl").value = (st.ai && st.ai.url) || "";
+      document.getElementById("aiTok").value = (st.ai && st.ai.tok) || "";
+      document.getElementById("aiBox").classList.toggle("hidden");
+    };
+    document.getElementById("saveAiBtn").onclick = () => {
+      st.ai = { url: document.getElementById("aiUrl").value.trim(), tok: document.getElementById("aiTok").value.trim() };
+      saveSt(); alert("Salvat.");
+    };
+    document.getElementById("clearAiBtn").onclick = () => {
+      st.ai = { url: "", tok: "" };
+      document.getElementById("aiUrl").value = ""; document.getElementById("aiTok").value = "";
+      saveSt(); alert("Mod local activat.");
+    };
+function analyzeLocal(p) {
+      const txt = String(p.txt || "").trim();
+      const low = txt.toLowerCase();
+      let score = 16;
+      const flags = [], qs = [], tags = [SC_LBL[p.sc] || "Verificare"];
+
+      const addFlag = (pts, tag, flag, q) => {
+        score += pts;
+        if (tag) tags.push(tag);
+        if (flag && !flags.includes(flag)) flags.push(flag);
+        if (q && !qs.includes(q)) qs.push(q);
+      };
+
+      if (txt.length < 30) {
+        addFlag(
+          8,
+          "Text scurt",
+          "Textul este foarte scurt — lipsesc detalii esențiale despre condiții, preț sau garanții.",
+          "Poți trimite oferta completă sau toate condițiile scrise înainte de o decizie?"
+        );
+      }
+
+      // 1. Plată prin link / date card / coduri
+      const hasCardLink = p.pay === "link_card" ||
+        /(introdu|completeaz[ăa]|confirm[ăa]).{0,25}(card|datele|cont|pin|cod)/i.test(low) ||
+        /(link|acceseaz[ăa]|intr[ăa] pe).{0,25}(plat[ăa]|livrare|colet|confirm|card)/i.test(low) ||
+        /https?:\/\/|www\.|bit\.ly|tinyurl/i.test(low);
+
+      if (hasCardLink) {
+        addFlag(
+          36,
+          "Plată / Link extern",
+          "Se cere plată prin link extern sau introducerea datelor de card — risc ridicat de fraudă.",
+          "De ce nu se face plata exclusiv prin canalul oficial al platformei sau la predare cu verificare?"
+        );
+      } else if (/curier|colet/i.test(low) && p.sc === "message") {
+        addFlag(
+          18,
+          "Mesaj colet",
+          "Mesaj legat de livrare/colet — verifică expeditorul oficial înainte de orice acțiune.",
+          "Există un număr AWB verificabil direct pe site-ul oficial al curierului?"
+        );
+      }
+
+      // 2. Avans / rezervare / transfer înainte de verificare
+      const highPctMatch = low.match(/\b([4-9]\d|100)\s*%\s*(avans|la start|înainte)/i);
+      if (p.pay === "avans" || /avans|rezerv(at|are|ă)|transfer.{0,15}(înainte|acum)/i.test(low)) {
+        const extra = highPctMatch ? 8 : 0;
+        addFlag(
+          22 + extra,
+          highPctMatch ? `Avans ${highPctMatch[1]}%` : "Avans",
+          highPctMatch
+            ? `Se cere un avans ridicat (${highPctMatch[1]}%) înainte de livrare sau finalizare.`
+            : "Se cere avans sau sumă de rezervare înainte de verificare.",
+          "Ce document scris primesc pentru avans și în ce condiții exacte se returnează?"
+        );
+      }
+
+      // 3. Presiune de timp / urgență artificială
+      if (/urgent|doar azi|numai azi|plec din|plec în|imediat|ultim(a|ul)\s+(zi|or[ăa]|bucată)/i.test(low)) {
+        addFlag(
+          15,
+          "Urgență",
+          "Presiune de timp („urgent / doar azi”) folosită pentru a grăbi decizia.",
+          "Care este motivul urgenței și pot verifica actele sau bunul pe îndelete?"
+        );
+      }
+
+      // 4. Reguli specifice: Anunț auto
+      if (p.sc === "auto") {
+        if (!/\bvin\b|serie\s+(de\s+)?șasiu|wvw|wba|wau|vss|tmb|uu1|vf1|zfa/i.test(low)) {
+          addFlag(
+            11,
+            "Lipsă VIN",
+            "Nu apare seria VIN / șasiu în anunț pentru verificarea istoricului.",
+            "Îmi trimiți seria VIN și accepți verificarea într-un service ales de mine?"
+          );
+        }
+        if (/adus[ăa]\s+recent|numere\s+roșii|nerulat[ăa]|f[ăa]r[ăa]\s+istoric/i.test(low)) {
+          addFlag(
+            10,
+            "Import recent",
+            "Mașină adusă recent — verifică atent actele de proveniență, fiscalul și istoricul de daune.",
+            "Ce acte originale de proveniență există și se oferă certificat fiscal pe loc?"
+          );
+        }
+        if (/km\s+reali|accept\s+orice\s+test/i.test(low) && !/carte\s+service|rar|istori/i.test(low)) {
+          addFlag(
+            6,
+            "Istoric km",
+            "Mențiuni generale („km reali”) fără dovezi concrete de istoric service sau RAR.",
+            "Există carte service, facturi de întreținere sau raport istoric pentru kilometraj?"
+          );
+        }
+      }
+
+      // 5. Reguli specifice: Contract / Ofertă
+      if (p.sc === "contract") {
+        if (/prelungire|reînnoire|tacit/i.test(low)) {
+          addFlag(
+            14,
+            "Prelungire automată",
+            "Clauză de prelungire automată a contractului.",
+            "Cu câte zile înainte și prin ce canal scris pot opri prelungirea automată?"
+          );
+        }
+        if (/reziliere|penalit|diferența|despăgubir/i.test(low)) {
+          addFlag(
+            16,
+            "Costuri reziliere",
+            "Penalități sau obligații de plată la încetarea înainte de termen.",
+            "Care este suma maximă exactă de plată dacă reziliez contractul mai devreme?"
+          );
+        }
+        if (/actualiz|modific[ăa].{0,20}(tarif|preț|condiții)|indexare/i.test(low)) {
+          addFlag(
+            12,
+            "Tarif variabil",
+            "Furnizorul își rezervă dreptul de a actualiza sau modifica tariful pe parcurs.",
+            "În ce condiții se poate modifica prețul și pot renunța fără penalități dacă nu accept?"
+          );
+        }
+      }
+
+      // 6. Reguli specifice: Deviz / Lucrare
+      if (p.sc === "works") {
+        if (/parcurs|estimativ|suplimentar|neprev[ăa]zut/i.test(low)) {
+          addFlag(
+            15,
+            "Costuri deschise",
+            "Termeni deschiși („estimativ / pe parcurs / suplimentar”) care pot crește costul final.",
+            "Care este defalcarea pe materiale și manoperă și cum aprobăm în scris eventualele extra-costuri?"
+          );
+        }
+        if (!/garanți|termen|zile|finalizare|contract|deviz\s+semnat/i.test(low)) {
+          addFlag(
+            10,
+            "Fără termen/garanție",
+            "Nu sunt menționate clar termenul de finalizare și garanția pentru lucrare.",
+            "Care este termenul ferm de finalizare și ce garanție scrisă se oferă pentru manoperă?"
+          );
+        }
+      }
+
+      // 7. Reguli specifice: Mesaj online
+      if (p.sc === "message") {
+        if (/blocat|suspendat|restricționat|verific[ăa]\s+contul|premiu|câștig/i.test(low)) {
+          addFlag(
+            24,
+            "Alertă cont / premiu",
+            "Mesaj de tip alertă urgentă sau premiu — tactică frecventă de phishing.",
+            "Am verificat direct în aplicația sau site-ul oficial, fără să folosesc linkul din mesaj?"
+          );
+        }
+      }
+
+      if (!flags.length) {
+        flags.push("Nu apar semnale evidente de risc în text, dar păstrează toate înțelegerile în scris.");
+      }
+
+      const fallbackQs = [
+        "Sunt trecute în scris prețul total, termenele și datele complete ale vânzătorului/firmei?",
+        "Ce se întâmplă concret dacă bunul sau lucrarea nu corespunde descrierii?",
+        "Există dovadă scrisă (factură, contract, proces-verbal) pentru fiecare sumă achitată?"
+      ];
+      for (const fq of fallbackQs) {
+        if (qs.length >= 3) break;
+        if (!qs.includes(fq)) qs.push(fq);
+      }
+
+      score = Math.min(96, Math.max(12, score));
+      const level = score >= 60 ? "high" : score >= 35 ? "med" : "low";
+      const verdict = level === "high" ? "Risc ridicat" : level === "med" ? "Risc mediu" : "Risc scăzut spre moderat";
+
+      return {
+        id: "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        date: new Date().toLocaleString("ro-RO"),
+        sc: p.sc,
+        scLbl: SC_LBL[p.sc],
+        title: p.title || (SC_LBL[p.sc] + " — " + txt.slice(0, 34) + (txt.length > 34 ? "..." : "")),
+        price: p.price,
+        score,
+        level,
+        verdict,
+        tags: [...new Set(tags)],
+        flags,
+        qs: qs.slice(0, 5),
+        done: [],
+        pinned: false,
+        eng: "Local"
+      };
+    }
+   
+    async function runAnalysis(p) {
+      if (st.ai && st.ai.url) {
+        try {
+          const h = { "Content-Type": "application/json" };
+          if (st.ai.tok) h.Authorization = "Bearer " + st.ai.tok;
+          const r = await fetch(st.ai.url, { method: "POST", headers: h, body: JSON.stringify(p) });
+          if (r.ok) {
+            const j = await r.json();
+            const base = analyzeLocal(p);
+            const sc = typeof j.score === "number" ? Math.min(98, Math.max(5, Math.round(j.score))) : base.score;
+            const lv = sc >= 60 ? "high" : sc >= 35 ? "med" : "low";
+            return { ...base, score: sc, level: lv, verdict: j.verdictTitle || (lv === "high" ? "Risc ridicat" : lv === "med" ? "Risc mediu" : "Risc scăzut"), flags: j.flags || base.flags, qs: j.questions || base.qs, eng: "AI" };
+          }
+        } catch (e) {}
+      }
+      return analyzeLocal(p);
+    }
+
+    function showReport(rep) {
+      curRep = rep;
+      document.getElementById("repEmpty").classList.add("hidden");
+      const b = document.getElementById("repBody");
+      b.classList.remove("hidden");
+      b.innerHTML = `
+        <div class="verdict ${rep.level}">
+          <div class="verdict-top"><span>${esc(rep.verdict)}</span><span>${rep.score}/100</span></div>
+          <div style="font-size:0.82rem;margin-top:3px;">Mod: <strong>${esc(rep.eng)}</strong> • ${esc(rep.scLbl)}${rep.price ? " • " + esc(rep.price) : ""}</div>
+        </div>
+        <div class="tags">${rep.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+        <h3 style="margin:8px 0 6px;">Semnale de atenție</h3>
+        <ul style="margin:0 0 12px;padding-left:18px;">${rep.flags.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+        <h3 style="margin:8px 0 6px;">Întrebări de pus</h3>
+        <div>${rep.qs.map((q, i) => `<label class="check-item"><input type="checkbox" class="qc" data-i="${i}" ${rep.done.includes(i) ? "checked" : ""}/><span>${esc(q)}</span></label>`).join("")}</div>
+        <div class="actions">
+          <button class="btn-secondary" id="cpQ">Copiază întrebările</button>
+          <button class="btn-secondary" id="cpS">Copiază rezumatul</button>
+          <button class="btn-secondary" id="pinBtn">${rep.pinned ? "★ Fixat" : "☆ Fixează"}</button>
+        </div>
+      `;
+      b.querySelectorAll(".qc").forEach(c => c.onchange = () => {
+        const idx = Number(c.dataset.i);
+        rep.done = c.checked ? [...new Set([...rep.done, idx])] : rep.done.filter(x => x !== idx);
+        syncItem(rep);
+      });
+      document.getElementById("cpQ").onclick = () => {
+        navigator.clipboard?.writeText(rep.qs.map((q, i) => `${i + 1}. ${q}`).join("\n")).catch(() => {});
+        alert("Întrebările au fost copiate.");
+      };
+      document.getElementById("cpS").onclick = () => {
+        navigator.clipboard?.writeText(`${rep.title} (${rep.verdict}, ${rep.score}/100)\n` + rep.flags.map(x => "- " + x).join("\n")).catch(() => {});
+        alert("Rezumatul a fost copiat.");
+      };
+      document.getElementById("pinBtn").onclick = () => { rep.pinned = !rep.pinned; syncItem(rep); showReport(rep); };
+    }
+
+    function syncItem(rep) {
+      const i = st.hist.findIndex(x => x.id === rep.id);
+      if (i >= 0) { st.hist[i] = rep; saveSt(); }
+    }
+
+    document.getElementById("runBtn").onclick = async () => {
+      const txt = document.getElementById("fText").value.trim();
+      if (!txt) return alert("Introdu un text sau alege un exemplu.");
+if (st.credits <= 0) {
+      alert("Nu mai ai credite disponibile. Deschide secțiunea Abonamente pentru a adăuga credite.");
+      document.querySelectorAll(".nav-btn").forEach(x => x.classList.toggle("active", x.dataset.view === "plans"));
+      ["check", "history", "guide", "plans"].forEach(v => document.getElementById("view-" + v).classList.toggle("hidden", v !== "plans"));
+      return;
+    }
+           const btn = document.getElementById("runBtn");
+      btn.disabled = true; btn.textContent = "Se analizează...";
+      const rep = await runAnalysis({ sc: st.sc, title: document.getElementById("fTitle").value.trim(), price: document.getElementById("fPrice").value.trim(), pay: document.getElementById("fPay").value, txt });
+      btn.disabled = false; btn.textContent = "Analizează acum (1 credit)";
+      st.credits -= 1;
+      st.hist.unshift(rep);
+      saveSt();
+      showReport(rep);
+    };
+
+    document.querySelectorAll(".hfilt").forEach(b => b.onclick = () => {
+      hFilt = b.dataset.f;
+      document.querySelectorAll(".hfilt").forEach(x => x.classList.toggle("active", x.dataset.f === hFilt));
+      renderHist();
+    });
+function renderHist() {
+      const el = document.getElementById("histList");
+      let arr = [...st.hist];
+      if (hFilt === "pinned") arr = arr.filter(x => x.pinned);
+      if (hFilt === "high") arr = arr.filter(x => x.level === "high");
+      arr.sort((a, b) => Number(b.pinned) - Number(a.pinned));
+      if (!arr.length) {
+        el.innerHTML = `<p style="color:var(--muted);">Nimic în acest filtru.</p>`;
+        renderCmp();
+        return;
+      }
+      el.innerHTML = arr.map(it => `
+        <div class="hist-item">
+          <div class="hist-head">
+            <div>
+              <strong>${it.pinned ? "★ " : ""}${esc(it.title)}</strong>
+              <div style="font-size:0.78rem;color:var(--muted);">${esc(it.scLbl)} • ${esc(it.verdict || "")} • ${esc(it.date)}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="pill">${it.score}/100</span>
+              <label style="margin:0;font-size:0.8rem;"><input type="checkbox" class="cmp" data-id="${it.id}" ${cmpIds.includes(it.id) ? "checked" : ""} style="width:auto;"/> Compară</label>
+              <button class="btn-mini openH" data-id="${it.id}">Deschide</button>
+              <button class="btn-mini delH" data-id="${it.id}">Șterge</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+      el.querySelectorAll(".openH").forEach(b => b.onclick = () => {
+        const f = st.hist.find(x => x.id === b.dataset.id);
+        if (!f) return;
+        document.querySelectorAll(".nav-btn").forEach(x => x.classList.toggle("active", x.dataset.view === "check"));
+        ["check", "history", "guide", "plans"].forEach(v => document.getElementById("view-" + v).classList.toggle("hidden", v !== "check"));
+        showReport(f);
+      });
+      el.querySelectorAll(".delH").forEach(b => b.onclick = () => {
+        st.hist = st.hist.filter(x => x.id !== b.dataset.id);
+        cmpIds = cmpIds.filter(id => id !== b.dataset.id);
+        saveSt();
+        renderHist();
+      });
+      el.querySelectorAll(".cmp").forEach(c => c.onchange = () => {
+        if (c.checked) {
+          if (cmpIds.length >= 2) cmpIds.shift();
+          if (!cmpIds.includes(c.dataset.id)) cmpIds.push(c.dataset.id);
+        } else {
+          cmpIds = cmpIds.filter(x => x !== c.dataset.id);
+        }
+        renderCmp();
+      });
+      renderCmp();
+    }
+
+    function renderCmp() {
+      const box = document.getElementById("cmpBox");
+      if (cmpIds.length < 2) { box.classList.add("hidden"); return; }
+      const a = st.hist.find(x => x.id === cmpIds[0]);
+      const b = st.hist.find(x => x.id === cmpIds[1]);
+      if (!a || !b) { box.classList.add("hidden"); return; }
+      const diff = Math.abs(a.score - b.score);
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="card" style="margin:0;background:var(--surface-2);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong>Comparație (diferență: ${diff} pct)</strong>
+            <button type="button" class="btn-mini" id="clrCmpBtn">Resetează comparația</button>
+          </div>
+          <div class="grid-2" style="gap:10px;">
+            <div style="padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);">
+              <div><strong>${esc(a.title)}</strong></div>
+              <div style="font-size:0.82rem;color:var(--muted);">${esc(a.scLbl)} • ${esc(a.verdict || "")}</div>
+              <div style="margin-top:4px;"><strong>Scor: ${a.score}/100</strong> • Semnale: ${(a.flags || []).length}</div>
+            </div>
+            <div style="padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);">
+              <div><strong>${esc(b.title)}</strong></div>
+              <div style="font-size:0.82rem;color:var(--muted);">${esc(b.scLbl)} • ${esc(b.verdict || "")}</div>
+              <div style="margin-top:4px;"><strong>Scor: ${b.score}/100</strong> • Semnale: ${(b.flags || []).length}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("clrCmpBtn").onclick = () => {
+        cmpIds = [];
+        renderHist();
+      };
+    }
+
+document.getElementById("wipeHistBtn").onclick = () => { st.hist = []; cmpIds = []; saveSt(); renderHist(); };
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[m]));
+}
+    saveSt();
+  </script>
+</body>
+</html>
